@@ -19,6 +19,13 @@
 				<span class="material-symbols-outlined" aria-hidden="true">view_kanban</span>
 				<span>Kanban</span>
 			</h1>
+			<div class="topbar-search" role="search">
+				<span class="material-symbols-outlined" aria-hidden="true">search</span>
+				<input id="global-search" type="text" placeholder="Buscar cartões... (Ctrl+/)" aria-label="Buscar cartões" autocomplete="off" />
+				<button id="global-search-clear" class="btn-ghost btn-icon" title="Limpar busca" aria-label="Limpar busca" style="display:none;">
+					<span class="material-symbols-outlined" aria-hidden="true">close</span>
+				</button>
+			</div>
 			<div class="actions">
 				<!-- Miniaturas dos participantes do quadro -->
 				<div id="board-members-mini" class="members-mini" title="Participantes do quadro" aria-label="Participantes do quadro"></div>
@@ -100,6 +107,10 @@
 						<h2 class="column-title"></h2>
 					</div>
 					<div class="column-actions">
+						<button class="btn-ghost btn-filter" title="Filtrar e ordenar">
+							<span class="material-symbols-outlined" aria-hidden="true">filter_list</span>
+							<span class="sr-only">Filtros</span>
+						</button>
 						<button class="btn-ghost btn-edit" title="Editar coluna">
 							<span class="material-symbols-outlined" aria-hidden="true">edit</span>
 							<span class="sr-only">Editar</span>

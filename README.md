@@ -38,6 +38,9 @@ Sistema Kanban completo com interface moderna e funcionalidades avançadas. Dese
 - **Modais empilháveis** com navegação intuitiva
 - **Indicadores de progresso** em subtarefas
 - **Sistema de notificações** e convites
+ - **Busca global instantânea** de cartões (Ctrl+/)
+ - **Filtros por coluna** (tags, prazo, ordenação por título/prazo/criação)
+   - Badge numérica no botão indicando quantidade de critérios ativos
 
 ### 🗂️ Templates
 - **Templates de tarefas** para agilizar criação
@@ -109,6 +112,34 @@ Sistema Kanban completo com interface moderna e funcionalidades avançadas. Dese
 3. **Adicione colunas** (A Fazer, Em Progresso, Concluído)
 4. **Crie tarefas** com descrições ricas e prazos
 5. **Arraste e solte** para organizar
+
+### Busca Global
+A nova barra de busca (atalho `Ctrl + /`) filtra instantaneamente os cartões por:
+- Título
+- Descrição
+- Nome de tags
+
+O estado da busca é salvo por quadro (persistência em `localStorage`).
+
+### Filtros por Coluna
+Em cada coluna há um botão de filtro (ícone de funil). Quando filtros estão ativos o botão fica destacado.
+
+Opções disponíveis:
+- Tags (todas as selecionadas devem estar presentes)
+- Prazo: Atrasadas, Hoje, Esta semana, Sem prazo
+- Ordenação: Posição (padrão), Título, Prazo, Criação (Asc/Desc)
+
+Você pode:
+- Aplicar múltiplos filtros combinados
+- Limpar filtros da coluna (botão "Limpar")
+- Limpar busca global clicando no X do campo
+
+Os filtros também são persistidos por quadro.
+
+Ao ativar filtros o botão ganha um destaque e uma badge com a contagem:
+- Cada tag selecionada conta 1
+- Critério de prazo (≠ "Qualquer") conta 1
+- Ordenação customizada (campo != posição ou direção != asc) conta 1
 
 ### Prazos e Templates
 - **Defina prazos** com data e hora específicas
