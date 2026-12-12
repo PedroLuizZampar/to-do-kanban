@@ -53,17 +53,16 @@
 			if (document.body.classList.contains('drawer-open')) return;
 			document.body.classList.add('drawer-open');
 			drawerBackdrop.classList.remove('hidden');
-			$('#btn-mobile-boards')?.setAttribute('aria-expanded', 'true');
+			$('.bn-item[data-action="boards"]')?.classList.add('active');
 			pushOverlay('drawer');
 		}
 		function closeDrawer(fromHistory) {
 			if (!document.body.classList.contains('drawer-open')) return;
 			document.body.classList.remove('drawer-open');
 			drawerBackdrop.classList.add('hidden');
-			$('#btn-mobile-boards')?.setAttribute('aria-expanded', 'false');
+			$('.bn-item[data-action="boards"]')?.classList.remove('active');
 			if (!fromHistory) popOverlay('drawer');
 		}
-		$('#btn-mobile-boards')?.addEventListener('click', openDrawer);
 		$('#btn-close-drawer')?.addEventListener('click', () => closeDrawer());
 		drawerBackdrop.addEventListener('click', () => closeDrawer());
 		boardsList?.addEventListener('click', (e) => {
@@ -140,16 +139,13 @@
 			searchInput?.blur();
 			if (!fromHistory) popOverlay('search');
 		}
-		$('#btn-mobile-search')?.addEventListener('click', () => {
-			document.body.classList.contains('search-open') && !searchInput?.value ? closeSearch() : openSearch();
-		});
 		searchInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') searchInput.blur(); });
 		searchInput?.addEventListener('blur', () => {
 			setTimeout(() => { if (isMobile() && !searchInput.value && document.activeElement !== searchInput) closeSearch(); }, 150);
 		});
 		$('#global-search-clear')?.addEventListener('click', () => { if (isMobile()) setTimeout(() => searchInput?.focus(), 0); });
 
-		/* ---------------- Título do quadro + troca rápida ---------------- */
+		/* ---------------- Título do quadro (troca de quadro fica na aba "Quadros") ---------------- */
 		const titleBtn = $('#mobile-board-title');
 		function boardItems() {
 			return $$('.board-item', boardsList).map((it) => ({
@@ -167,16 +163,6 @@
 			document.title = cur ? `${cur.name} · Kanban` : 'Kanban de Tarefas';
 		}
 		if (boardsList) new MutationObserver(syncBoardTitle).observe(boardsList, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-		titleBtn?.addEventListener('click', () => {
-			const items = boardItems().map((b) => ({
-				label: b.name, color: b.color || 'var(--accent)', active: b.active,
-				onClick: () => { if (!b.active) b.el.click(); },
-			}));
-			items.push({ separator: true });
-			items.push({ icon: 'add', label: 'Novo quadro', onClick: () => $('#btn-new-board')?.click() });
-			items.push({ icon: 'tune', label: 'Gerenciar quadros', onClick: openDrawer });
-			openSheet('Seus quadros', items);
-		});
 
 		/* ---------------- Abas de colunas + rolagem por coluna ---------------- */
 		let activeColId = null;
@@ -317,7 +303,6 @@
 		}
 		function moreSheet() {
 			const items = [
-				{ icon: 'view_column_2', label: 'Nova coluna', onClick: () => $('#btn-new-category')?.click() },
 				{ icon: 'sell', label: 'Tags', onClick: () => $('#btn-new-tag')?.click() },
 				{ icon: 'view_agenda', label: 'Templates', onClick: () => $('#btn-templates')?.click() },
 				{ icon: 'person_add', label: 'Compartilhar quadro', onClick: () => $('#btn-share')?.click() },
@@ -329,8 +314,6 @@
 			}
 			items.push(
 				{ icon: 'help', label: 'Ajuda', onClick: () => $('#btn-help')?.click() },
-				{ icon: 'person', label: 'Meu perfil', onClick: () => { window.location.href = '/profile.html'; } },
-				{ icon: 'logout', label: 'Sair', danger: true, onClick: () => window.$auth?.logout() },
 			);
 			openSheet('Mais opções', items);
 		}

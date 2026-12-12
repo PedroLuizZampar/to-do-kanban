@@ -3,6 +3,7 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<script src="/js/theme.js"></script>
 		<title>Kanban de Tarefas</title>
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="manifest" href="/manifest.webmanifest" />
@@ -20,17 +21,14 @@
 		<link rel="stylesheet" href="/css/auth.css" />
 		<link rel="stylesheet" href="/css/text-editor.css" />
 		<link rel="stylesheet" href="/css/mobile.css" />
+		<link rel="stylesheet" href="/css/dark.css" />
 	</head>
 	<body class="kanban-page">
 		<header class="topbar">
-			<button id="btn-mobile-boards" class="btn-ghost btn-icon mobile-only" title="Quadros" aria-label="Abrir quadros" aria-controls="sidebar" aria-expanded="false">
-				<span class="material-symbols-outlined" aria-hidden="true">menu</span>
-			</button>
-			<button id="mobile-board-title" class="mobile-board-title mobile-only" type="button" aria-label="Trocar de quadro">
+			<div id="mobile-board-title" class="mobile-board-title mobile-only">
 				<span class="mobile-board-dot" aria-hidden="true"></span>
 				<span class="mobile-board-name">Kanban</span>
-				<span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
-			</button>
+			</div>
 			<h1 class="brand">
 				<span class="material-symbols-outlined" aria-hidden="true">view_kanban</span>
 				<span>Kanban</span>
@@ -42,9 +40,6 @@
 					<span class="material-symbols-outlined" aria-hidden="true">close</span>
 				</button>
 			</div>
-			<button id="btn-mobile-search" class="btn-ghost btn-icon mobile-only" title="Buscar" aria-label="Buscar cartões">
-				<span class="material-symbols-outlined" aria-hidden="true">search</span>
-			</button>
 			<div class="actions">
 				<!-- Miniaturas dos participantes do quadro -->
 				<div id="board-members-mini" class="members-mini" title="Participantes do quadro" aria-label="Participantes do quadro"></div>
@@ -52,7 +47,7 @@
 					<span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
 					<span>Nova tarefa</span>
 				</button>
-				<button id="btn-new-category">
+				<button id="btn-new-category" class="hidden">
 					<span class="material-symbols-outlined" aria-hidden="true">view_column_2</span>
 					<span>Nova coluna</span>
 				</button>
@@ -85,6 +80,11 @@
 						<div class="user-menu-item" id="user-profile">
 							<span class="material-symbols-outlined">person</span>
 							<span id="username-display">Usuário</span>
+						</div>
+						<div class="user-menu-item" id="user-theme" role="switch" aria-checked="false">
+							<span class="material-symbols-outlined">dark_mode</span>
+							<span>Modo escuro</span>
+							<span class="switch" aria-hidden="true"></span>
 						</div>
 						<div class="user-menu-item danger" id="user-logout">
 							<span class="material-symbols-outlined">logout</span>

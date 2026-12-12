@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script src="/js/theme.js"></script>
     <title>Perfil</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -18,294 +19,388 @@
     <link rel="stylesheet" href="/css/style.css" />
     <link rel="stylesheet" href="/css/auth.css" />
     <link rel="stylesheet" href="/css/mobile.css" />
-    <style>
-      body { overflow-x: auto; overflow-y: auto; }
-      /* Em navegadores WebKit, oculta quaisquer trilhas visíveis (fallback extra) */
-      body::-webkit-scrollbar,
-      main::-webkit-scrollbar { overflow-x: auto; overflow-y: auto; }
-    </style>
+    <link rel="stylesheet" href="/css/dark.css" />
+    <link rel="stylesheet" href="/css/pages.css" />
   </head>
-  <body>
+  <body class="page-scroll">
     <header class="topbar">
       <h1 class="brand">
         <span class="material-symbols-outlined" aria-hidden="true">person</span>
-        <span>Perfil</span>
+        <span>Meu perfil</span>
       </h1>
       <div class="actions">
-        <button id="btn-back" class="btn-ghost"><span class="material-symbols-outlined">arrow_back</span> <span>Voltar</span></button>
-        <button id="btn-logout" class="btn-danger"><span class="material-symbols-outlined">logout</span> <span>Sair</span></button>
+        <button id="btn-back" class="btn-ghost" title="Voltar ao quadro"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span>Voltar</span></button>
+        <button id="btn-logout" class="btn-ghost" title="Sair da conta"><span class="material-symbols-outlined" aria-hidden="true">logout</span><span>Sair</span></button>
       </div>
     </header>
 
-    <main class="auth-container" style="align-items: flex-start;">
-      <div class="auth-card" style="width: 100%; max-width: 640px;">
-        <h2>Configurações de Perfil</h2>
-        <div id="profile-error" class="auth-error hidden"></div>
+    <main class="pf-wrap">
+      <div id="profile-error" class="auth-error pf-error hidden"></div>
 
-        <form id="profile-form" class="auth-form">
-          <section style="display: flex; gap: 16px; align-items: center; margin-bottom: 16px;">
-            <div id="avatar-preview" style="width: 80px; height: 80px; border-radius: 999px; object-fit: cover; object-position: center; border:1px solid var(--border); background: var(--muted); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: white;"></div>
-            <div class="file-upload">
-              <input class="file-input" type="file" id="avatar" name="avatar" accept="image/*" />
-              <label class="file-label" for="avatar"><span class="material-symbols-outlined">photo_camera</span> Escolher foto</label>
-              <span id="file-name" class="file-name">Nenhum arquivo selecionado</span>
-              <button type="button" id="btn-remove-avatar" class="btn-danger" title="Remover foto"><span class="material-symbols-outlined" aria-hidden="true">delete</span> Remover foto</button>
+      <!-- Identidade e foto -->
+      <section class="pf-card">
+        <div class="pf-identity">
+          <div id="avatar-preview" class="pf-avatar" aria-label="Foto de perfil"></div>
+          <div class="pf-id-text">
+            <strong id="pf-name">—</strong>
+            <span id="pf-email"></span>
+            <div class="pf-photo-actions">
+              <input class="file-input hidden" type="file" id="avatar" name="avatar" accept="image/*" />
+              <label class="pf-btn ghost small" for="avatar"><span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>Trocar foto</label>
+              <button type="button" id="btn-remove-avatar" class="pf-btn danger small"><span class="material-symbols-outlined" aria-hidden="true">delete</span>Remover</button>
+              <span id="file-name" class="pf-file-name"></span>
             </div>
-          </section>
+          </div>
+        </div>
+      </section>
 
-          <div class="auth-field">
-            <label for="p-username">Nome de usuário</label>
-            <input type="text" id="p-username" name="username" required />
+      <!-- Dados da conta -->
+      <section class="pf-card">
+        <h2><span class="material-symbols-outlined" aria-hidden="true">badge</span>Dados da conta</h2>
+        <p class="pf-lead">Seu nome de usuário e e-mail servem para entrar no Kanban.</p>
+        <form id="profile-form" class="pf-form">
+          <div class="pf-grid">
+            <div class="pf-field">
+              <label for="p-username">Nome de usuário</label>
+              <input type="text" id="p-username" name="username" required autocomplete="username" />
+            </div>
+            <div class="pf-field">
+              <label for="p-email">E-mail</label>
+              <input type="email" id="p-email" name="email" required autocomplete="email" />
+            </div>
           </div>
-          <div class="auth-field">
-            <label for="p-email">Email</label>
-            <input type="email" id="p-email" name="email" required />
-          </div>
-          <div class="auth-field">
+          <div class="pf-field">
             <label for="p-password">Nova senha (opcional)</label>
-            <input type="password" id="p-password" name="password" placeholder="Deixe em branco para manter" />
+            <input type="password" id="p-password" name="password" placeholder="Deixe em branco para manter a atual" autocomplete="new-password" />
           </div>
-          <button style="width: 120px; margin: auto; text-align: center;" type="submit">Salvar alterações</button>
+          <div class="pf-form-actions">
+            <button type="submit" class="pf-btn primary"><span class="material-symbols-outlined" aria-hidden="true">save</span>Salvar alterações</button>
+          </div>
         </form>
+      </section>
 
-        <hr style="margin: 16px 0; border: none; border-top: 1px solid var(--border);" />
-        <section id="mcp-section" style="display: flex; flex-direction: column; gap: 8px;">
-          <h3 style="margin: 0;">Integração MCP (Claude e outras IAs)</h3>
-          <p class="muted" style="margin: 0;">Gere um token pessoal para conectar este Kanban a um cliente MCP (ex.: conector personalizado do Claude). Com ele a IA pode ler e criar quadros, colunas e tarefas em seu nome — inclusive importar quadros do Trello.</p>
-          <p id="mcp-status" class="muted" style="margin: 0;">Carregando…</p>
-          <div id="mcp-result" class="hidden" style="display: flex; flex-direction: column; gap: 6px;">
-            <small>URL do conector (copie agora: o token não será mostrado novamente):</small>
-            <div style="display: flex; gap: 6px;">
-              <input id="mcp-url" type="text" readonly style="flex: 1; font-family: monospace;" />
-              <button type="button" id="btn-mcp-copy" class="btn-ghost"><span class="material-symbols-outlined">content_copy</span></button>
+      <!-- Aparência -->
+      <section class="pf-card">
+        <h2><span class="material-symbols-outlined" aria-hidden="true">contrast</span>Aparência</h2>
+        <p class="pf-lead">Escolha o tema do app. "Automático" segue o modo do seu celular ou computador.</p>
+        <div class="pf-seg" id="theme-seg" role="radiogroup" aria-label="Tema">
+          <button type="button" data-theme-opt="light" role="radio"><span class="material-symbols-outlined" aria-hidden="true">light_mode</span>Claro</button>
+          <button type="button" data-theme-opt="dark" role="radio"><span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>Escuro</button>
+          <button type="button" data-theme-opt="system" role="radio"><span class="material-symbols-outlined" aria-hidden="true">brightness_auto</span>Automático</button>
+        </div>
+      </section>
+
+      <!-- Conectar ao Claude (MCP) -->
+      <section class="pf-card" id="mcp-section">
+        <h2><span class="material-symbols-outlined" aria-hidden="true">hub</span>Conectar ao Claude</h2>
+        <p class="pf-lead">Deixe o Claude (ou outra IA com suporte a MCP) ler e organizar seus quadros, colunas e tarefas — inclusive importar quadros do Trello.</p>
+
+        <div class="pf-seg pf-tabs" role="tablist">
+          <button type="button" class="active" data-tab="connector" role="tab"><span class="material-symbols-outlined" aria-hidden="true">link</span>Com login</button>
+          <button type="button" data-tab="token" role="tab"><span class="material-symbols-outlined" aria-hidden="true">key</span>Com token</button>
+        </div>
+
+        <!-- Conector com login (OAuth) -->
+        <div class="pf-panel" data-panel="connector">
+          <div class="pf-copy">
+            <input id="mcp-connector-url" type="text" readonly aria-label="Link do conector" />
+            <button type="button" class="pf-btn primary" data-copy="#mcp-connector-url"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>Copiar link</button>
+          </div>
+          <ol class="pf-steps">
+            <li><span>No Claude, abra <b>Configurações → Conectores</b> e toque em <b>Adicionar conector personalizado</b>.</span></li>
+            <li><span>Dê um nome (ex.: <b>Kanban</b>) e cole o link acima.</span></li>
+            <li><span>Toque em <b>Conectar</b>: a tela de login do Kanban vai abrir. Entre e toque em <b>Permitir acesso</b>.</span></li>
+          </ol>
+          <p class="pf-sub">Apps conectados</p>
+          <div id="mcp-connections" class="pf-conn-list"><p class="pf-hint">Carregando…</p></div>
+        </div>
+
+        <!-- Token pessoal -->
+        <div class="pf-panel hidden" data-panel="token">
+          <p class="pf-hint">Use quando o app não abre a tela de login — por exemplo no <b>Claude Code</b> ou no arquivo de configuração do <b>Claude Desktop</b>. O token dá acesso total à sua conta: não compartilhe.</p>
+          <div class="pf-row">
+            <span id="mcp-status" class="pf-status"><span class="dot"></span><span>Carregando…</span></span>
+          </div>
+          <div class="pf-row">
+            <button type="button" id="btn-mcp-generate" class="pf-btn primary grow"><span class="material-symbols-outlined" aria-hidden="true">key</span><span>Gerar token</span></button>
+            <button type="button" id="btn-mcp-revoke" class="pf-btn danger grow hidden"><span class="material-symbols-outlined" aria-hidden="true">block</span>Revogar</button>
+          </div>
+
+          <div id="mcp-result" class="pf-token-box hidden">
+            <p class="pf-hint"><b>Copie agora:</b> por segurança o token não será mostrado de novo.</p>
+            <div class="pf-copy">
+              <input id="mcp-token" type="text" readonly aria-label="Token" />
+              <button type="button" class="pf-btn primary" data-copy="#mcp-token"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>Copiar token</button>
             </div>
+            <details class="pf-details" open>
+              <summary>Claude Code (terminal)</summary>
+              <div class="pf-copy">
+                <textarea id="snip-code" readonly rows="3"></textarea>
+                <button type="button" class="pf-btn ghost" data-copy="#snip-code"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>Copiar</button>
+              </div>
+            </details>
+            <details class="pf-details">
+              <summary>Claude Desktop (claude_desktop_config.json)</summary>
+              <div class="pf-copy">
+                <textarea id="snip-desktop" readonly rows="12"></textarea>
+                <button type="button" class="pf-btn ghost" data-copy="#snip-desktop"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>Copiar</button>
+              </div>
+              <p class="pf-hint" style="margin-top:8px">Precisa do Node.js instalado. Depois de salvar o arquivo, reinicie o Claude Desktop.</p>
+            </details>
+            <details class="pf-details">
+              <summary>Link com o token embutido (outros apps)</summary>
+              <div class="pf-copy">
+                <input id="snip-url" type="text" readonly />
+                <button type="button" class="pf-btn ghost" data-copy="#snip-url"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>Copiar</button>
+              </div>
+            </details>
           </div>
-          <div style="display: flex; gap: 8px;">
-            <button type="button" id="btn-mcp-generate">Gerar novo token</button>
-            <button type="button" id="btn-mcp-revoke" class="btn-danger hidden">Revogar</button>
-          </div>
-        </section>
-        <hr style="margin: 16px 0; border: none; border-top: 1px solid var(--border);" />
-        <button id="btn-delete" class="btn-danger">Excluir minha conta</button>
-      </div>
+        </div>
+      </section>
+
+      <!-- Zona de perigo -->
+      <section class="pf-card pf-danger">
+        <h2><span class="material-symbols-outlined" aria-hidden="true">warning</span>Excluir conta</h2>
+        <p class="pf-lead">Apaga sua conta e todos os seus quadros. Não dá para desfazer.</p>
+        <div class="pf-row">
+          <button id="btn-delete" class="pf-btn danger"><span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>Excluir minha conta</button>
+        </div>
+      </section>
     </main>
 
-  <div id="toast" class="toast hidden"></div>
-  <div id="modal-backdrop" class="modal-backdrop hidden"></div>
-  <div id="modal" class="modal hidden" role="dialog" aria-modal="true"></div>
-  <script src="/js/auth.js"></script>
-  <script src="/js/utils.js"></script>
-  <script src="/js/modals.js"></script>
-  <script src="/js/user-menu.js"></script>
+    <div id="toast" class="toast hidden"></div>
+    <div id="modal-backdrop" class="modal-backdrop hidden"></div>
+    <div id="modal" class="modal hidden" role="dialog" aria-modal="true"></div>
+    <script src="/js/auth.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/modals.js"></script>
+    <script src="/js/user-menu.js"></script>
     <script>
+      const authHeaders = () => ({ 'Authorization': 'Bearer ' + window.$auth.getToken() });
+      const toast = (m) => window.$modals?.toast ? window.$modals.toast(m) : null;
+      const confirmBox = (opts) => window.$modals?.confirm ? window.$modals.confirm(opts) : Promise.resolve(confirm(opts.message));
+
       function showError(msg) {
-        const el = document.getElementById('profile-error');
-        el.textContent = msg;
-        el.classList.remove('hidden');
+        const box = document.getElementById('profile-error');
+        box.textContent = msg;
+        box.classList.remove('hidden');
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
+
+      // Foto redonda: a imagem sempre preenche o círculo
+      window.updateAvatarDisplay = function (element, avatarUrl) {
+        element.innerHTML = '';
+        if (avatarUrl) {
+          const img = document.createElement('img');
+          img.src = avatarUrl;
+          img.alt = 'Foto de perfil';
+          element.appendChild(img);
+        } else {
+          const user = window.$auth.getUser() || {};
+          element.textContent = user.username ? user.username.charAt(0).toUpperCase() : '?';
+        }
+      };
 
       function fill(user) {
         document.getElementById('p-username').value = user.username || '';
         document.getElementById('p-email').value = user.email || '';
-        const avatarPreview = document.getElementById('avatar-preview');
-  window.updateAvatarDisplay(avatarPreview, user.avatar_url);
+        document.getElementById('pf-name').textContent = user.username || '';
+        document.getElementById('pf-email').textContent = user.email || '';
+        window.updateAvatarDisplay(document.getElementById('avatar-preview'), user.avatar_url);
+        document.getElementById('btn-remove-avatar').classList.toggle('hidden', !user.avatar_url);
       }
 
-      async function load() {
+      async function updateLocalUser() {
+        const r = await fetch('/api/auth/profile', { headers: authHeaders() });
+        const data = await r.json();
+        if (r.ok) { localStorage.setItem('user', JSON.stringify(data.user)); fill(data.user); }
+      }
+
+      async function copyFrom(sel) {
+        const input = document.querySelector(sel);
+        try { await navigator.clipboard.writeText(input.value); }
+        catch (_) { input.select(); document.execCommand('copy'); }
+        toast('Copiado!');
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
         if (!window.$auth.checkAuth()) return;
         const u = window.$auth.getUser();
         if (!u) { window.location.href = '/login.html'; return; }
         fill(u);
-      }
-
-      async function updateLocalUser() {
-        // Atualiza user no localStorage com /api/auth/profile
-        const r = await fetch('/api/auth/profile', { headers: { 'Authorization': 'Bearer ' + window.$auth.getToken() } });
-        const data = await r.json();
-        if (r.ok) {
-          localStorage.setItem('user', JSON.stringify(data.user));
-          fill(data.user);
-        }
-      }
-
-      // Função para criar/atualizar elemento de avatar com imagem interna
-  window.updateAvatarDisplay = function(element, avatarUrl) {
-        element.innerHTML = '';
-        if (avatarUrl) {
-          const imgEl = document.createElement('img');
-          imgEl.src = avatarUrl;
-          imgEl.alt = 'Avatar do usuário';
-          imgEl.style.width = '100%';
-          imgEl.style.height = '100%';
-          imgEl.style.borderRadius = '999px';
-          imgEl.style.objectFit = 'cover';
-          imgEl.style.objectPosition = 'center';
-          element.appendChild(imgEl);
-        } else {
-          const user = window.$auth.getUser() || {};
-          const initials = user.username ? user.username.charAt(0).toUpperCase() : '?';
-          element.textContent = initials;
-        }
-      }
-
-  document.addEventListener('DOMContentLoaded', () => {
-        load();
+        updateLocalUser().catch(() => {});
 
         document.getElementById('btn-back').addEventListener('click', () => window.location.href = '/');
         document.getElementById('btn-logout').addEventListener('click', () => window.$auth.logout());
+        document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copyFrom(b.dataset.copy)));
 
+        // ---- Foto ----
         const fileInput = document.getElementById('avatar');
         const fileNameEl = document.getElementById('file-name');
         fileInput.addEventListener('change', () => {
           const f = fileInput.files[0];
-          fileNameEl.textContent = f ? f.name : 'Nenhum arquivo selecionado';
-          const avatarPreview = document.getElementById('avatar-preview');
-          if (f) {
-            const url = URL.createObjectURL(f);
-            window.updateAvatarDisplay(avatarPreview, url);
-          } else {
-            // Se não houver arquivo, restaura avatar atual
-            const user = window.$auth.getUser() || {};
-            window.updateAvatarDisplay(avatarPreview, user.avatar_url);
-          }
+          fileNameEl.textContent = f ? `${f.name} — toque em "Salvar alterações" para aplicar` : '';
+          const preview = document.getElementById('avatar-preview');
+          if (f) window.updateAvatarDisplay(preview, URL.createObjectURL(f));
+          else window.updateAvatarDisplay(preview, (window.$auth.getUser() || {}).avatar_url);
         });
-
-        // Remover avatar
-        const btnRemove = document.getElementById('btn-remove-avatar');
-        btnRemove.addEventListener('click', async () => {
+        document.getElementById('btn-remove-avatar').addEventListener('click', async () => {
           try {
-            const r = await fetch('/api/profile/avatar', { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + window.$auth.getToken() } });
+            const r = await fetch('/api/profile/avatar', { method: 'DELETE', headers: authHeaders() });
             if (!r.ok) throw new Error((await r.json()).error || 'Falha ao remover foto');
-            // Limpa input e preview
-            fileInput.value = '';
-            fileNameEl.textContent = 'Nenhum arquivo selecionado';
+            fileInput.value = ''; fileNameEl.textContent = '';
             await updateLocalUser();
-            if (window.$modals?.toast) window.$modals.toast('Foto removida');
+            toast('Foto removida');
           } catch (err) { showError(err.message || 'Erro ao remover'); }
         });
 
+        // ---- Dados da conta ----
         document.getElementById('profile-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           try {
-            // Primeiro enviamos os dados do perfil
             const payload = {
               username: document.getElementById('p-username').value.trim(),
               email: document.getElementById('p-email').value.trim(),
-              password: document.getElementById('p-password').value
+              password: document.getElementById('p-password').value,
             };
-            
-            const r = await fetch('/api/profile', { 
-              method: 'PUT', 
-              headers: { 
-                'Content-Type': 'application/json', 
-                'Authorization': 'Bearer ' + window.$auth.getToken() 
-              }, 
-              body: JSON.stringify(payload) 
-            });
-            
+            const r = await fetch('/api/profile', { method: 'PUT', headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify(payload) });
             const data = await r.json();
             if (!r.ok) throw new Error(data.error || 'Falha ao salvar');
-            
-            // Se há um arquivo de avatar para enviar, fazemos isso também
             const file = fileInput.files[0];
             if (file) {
               const fd = new FormData();
               fd.append('avatar', file);
-              const avatarResponse = await fetch('/api/profile/avatar', { 
-                method: 'POST', 
-                headers: { 
-                  'Authorization': 'Bearer ' + window.$auth.getToken() 
-                }, 
-                body: fd 
-              });
-              
-              if (!avatarResponse.ok) {
-                throw new Error((await avatarResponse.json()).error || 'Falha no upload da foto');
-              }
+              const ar = await fetch('/api/profile/avatar', { method: 'POST', headers: authHeaders(), body: fd });
+              if (!ar.ok) throw new Error((await ar.json()).error || 'Falha no upload da foto');
             }
-            
-            // Atualiza os dados do usuário após todas as alterações
             await updateLocalUser();
             document.getElementById('p-password').value = '';
-            fileInput.value = '';
-            fileNameEl.textContent = 'Nenhum arquivo selecionado';
-            
-            if (window.$modals && window.$modals.alert) {
-              await window.$modals.alert({ 
-                title: 'Perfil atualizado', 
-                message: 'Suas informações foram salvas com sucesso.' 
-              });
-            }
+            fileInput.value = ''; fileNameEl.textContent = '';
+            document.getElementById('profile-error').classList.add('hidden');
+            toast('Perfil atualizado');
           } catch (err) { showError(err.message || 'Erro ao salvar'); }
         });
 
-        // ---- Integração MCP ----
-        const mcpAuth = () => ({ 'Authorization': 'Bearer ' + window.$auth.getToken() });
+        // ---- Aparência ----
+        const seg = document.getElementById('theme-seg');
+        function syncTheme() {
+          const p = window.$theme.preference();
+          seg.querySelectorAll('button').forEach((b) => {
+            const on = b.dataset.themeOpt === p;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-checked', on ? 'true' : 'false');
+          });
+        }
+        seg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) window.$theme.set(b.dataset.themeOpt); });
+        document.addEventListener('themechange', syncTheme);
+        syncTheme();
+
+        // ---- Conectar ao Claude ----
+        const mcpUrl = window.location.origin + '/api/mcp';
+        document.getElementById('mcp-connector-url').value = mcpUrl;
+        const tabs = document.querySelector('.pf-tabs');
+        tabs.addEventListener('click', (e) => {
+          const b = e.target.closest('button'); if (!b) return;
+          tabs.querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
+          document.querySelectorAll('[data-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== b.dataset.tab));
+        });
+
+        async function loadConnections() {
+          const box = document.getElementById('mcp-connections');
+          try {
+            const r = await fetch('/api/profile/mcp-connections', { headers: authHeaders() });
+            const list = await r.json();
+            if (!r.ok) throw new Error();
+            box.innerHTML = '';
+            if (!list.length) { box.innerHTML = '<p class="pf-hint">Nenhum app conectado ainda.</p>'; return; }
+            list.forEach((c) => {
+              const row = el('div', { class: 'pf-conn' }, [
+                el('span', { class: 'material-symbols-outlined', 'aria-hidden': 'true' }, 'smart_toy'),
+                el('div', { class: 'pf-conn-info' }, [
+                  el('strong', {}, c.client_name),
+                  el('small', {}, 'Último uso: ' + new Date(c.last_used_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })),
+                ]),
+                el('button', { type: 'button', class: 'pf-btn danger small', onclick: async () => {
+                  const ok = await confirmBox({ title: 'Desconectar app', message: `"${c.client_name}" perderá o acesso ao seu Kanban. Continuar?`, confirmText: 'Desconectar' });
+                  if (!ok) return;
+                  await fetch('/api/profile/mcp-connections/' + encodeURIComponent(c.client_id), { method: 'DELETE', headers: authHeaders() });
+                  toast('App desconectado');
+                  loadConnections();
+                } }, 'Desconectar'),
+              ]);
+              box.append(row);
+            });
+          } catch (_) { box.innerHTML = '<p class="pf-hint">Não foi possível carregar os apps conectados.</p>'; }
+        }
+        loadConnections();
+
         async function loadMcpStatus() {
           const st = document.getElementById('mcp-status');
+          const label = st.querySelector('span:last-child');
           try {
-            const r = await fetch('/api/profile/mcp-token', { headers: mcpAuth() });
+            const r = await fetch('/api/profile/mcp-token', { headers: authHeaders() });
             const data = await r.json();
-            if (!r.ok) throw new Error(data.error || 'Falha');
-            st.textContent = data.active
-              ? 'Token ativo desde ' + new Date(data.created_at).toLocaleString('pt-BR') + '. Gerar um novo invalida o atual.'
-              : 'Nenhum token ativo.';
+            if (!r.ok) throw new Error();
+            st.classList.toggle('ok', !!data.active);
+            label.textContent = data.active
+              ? 'Token ativo desde ' + new Date(data.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+              : 'Nenhum token ativo';
+            document.querySelector('#btn-mcp-generate span:last-child').textContent = data.active ? 'Gerar novo token' : 'Gerar token';
             document.getElementById('btn-mcp-revoke').classList.toggle('hidden', !data.active);
-          } catch (err) { st.textContent = 'Não foi possível carregar o status do token.'; }
+          } catch (_) { label.textContent = 'Não foi possível carregar o status do token.'; }
         }
         loadMcpStatus();
 
+        function fillSnippets(token) {
+          document.getElementById('mcp-token').value = token;
+          document.getElementById('snip-code').value =
+            `claude mcp add --transport http kanban ${mcpUrl} --header "Authorization: Bearer ${token}"`;
+          document.getElementById('snip-desktop').value = JSON.stringify({
+            mcpServers: {
+              kanban: {
+                command: 'npx',
+                args: ['-y', 'mcp-remote', mcpUrl, '--header', 'Authorization:${KANBAN_AUTH}'],
+                env: { KANBAN_AUTH: 'Bearer ' + token },
+              },
+            },
+          }, null, 2);
+          document.getElementById('snip-url').value = mcpUrl + '/' + token;
+        }
+
         document.getElementById('btn-mcp-generate').addEventListener('click', async () => {
-          const ok = await (window.$modals?.confirm ? window.$modals.confirm({
-            title: 'Gerar token MCP',
-            message: 'Um novo token será criado e o anterior (se houver) deixará de funcionar. Continuar?'
-          }) : Promise.resolve(confirm('Gerar novo token MCP?')));
+          const ok = await confirmBox({ title: 'Gerar token', message: 'Um novo token será criado e o anterior (se houver) deixará de funcionar. Continuar?', confirmText: 'Gerar' });
           if (!ok) return;
           try {
-            const r = await fetch('/api/profile/mcp-token', { method: 'POST', headers: mcpAuth() });
+            const r = await fetch('/api/profile/mcp-token', { method: 'POST', headers: authHeaders() });
             const data = await r.json();
             if (!r.ok) throw new Error(data.error || 'Falha ao gerar token');
-            const input = document.getElementById('mcp-url');
-            input.value = window.location.origin + '/api/mcp/' + data.token;
+            fillSnippets(data.token);
             document.getElementById('mcp-result').classList.remove('hidden');
-            input.select();
             await loadMcpStatus();
           } catch (err) { showError(err.message || 'Erro ao gerar token'); }
         });
 
-        document.getElementById('btn-mcp-copy').addEventListener('click', async () => {
-          const input = document.getElementById('mcp-url');
-          try { await navigator.clipboard.writeText(input.value); } catch (_) { input.select(); document.execCommand('copy'); }
-          if (window.$modals?.toast) window.$modals.toast('URL copiada');
-        });
-
         document.getElementById('btn-mcp-revoke').addEventListener('click', async () => {
-          const ok = await (window.$modals?.confirm ? window.$modals.confirm({
-            title: 'Revogar token MCP',
-            message: 'Clientes MCP conectados com o token atual perderão o acesso. Continuar?'
-          }) : Promise.resolve(confirm('Revogar token?')));
+          const ok = await confirmBox({ title: 'Revogar token', message: 'Apps configurados com o token atual perderão o acesso. Continuar?', confirmText: 'Revogar' });
           if (!ok) return;
-          await fetch('/api/profile/mcp-token', { method: 'DELETE', headers: mcpAuth() });
+          await fetch('/api/profile/mcp-token', { method: 'DELETE', headers: authHeaders() });
           document.getElementById('mcp-result').classList.add('hidden');
           await loadMcpStatus();
+          toast('Token revogado');
         });
 
+        // ---- Excluir conta ----
         document.getElementById('btn-delete').addEventListener('click', async () => {
-          const ok = await (window.$modals?.confirm ? window.$modals.confirm({
-            title: 'Excluir conta',
-            message: 'Tem certeza que deseja excluir sua conta? Esta ação é irreversível.',
-            confirmText: 'Excluir',
-            cancelText: 'Cancelar'
-          }) : Promise.resolve(confirm('Tem certeza que deseja excluir sua conta? Esta ação é irreversível.')));
+          const ok = await confirmBox({ title: 'Excluir conta', message: 'Tem certeza que deseja excluir sua conta? Esta ação é irreversível.', confirmText: 'Excluir', cancelText: 'Cancelar' });
           if (!ok) return;
           try {
-            const r = await fetch('/api/profile', { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + window.$auth.getToken() } });
+            const r = await fetch('/api/profile', { method: 'DELETE', headers: authHeaders() });
             if (!r.ok) throw new Error((await r.json()).error || 'Falha ao excluir');
             window.$auth.logout();
           } catch (err) { showError(err.message || 'Erro ao excluir'); }
         });
       });
     </script>
-  	<script src="/js/pwa.js"></script>
+    <script src="/js/pwa.js"></script>
   </body>
 </html>

@@ -1,0 +1,31 @@
+/* Ajustes finos do modo escuro (anexados ao final de dark.css pelo gerador) */
+[data-theme="dark"] body { background: #0b1120; }
+[data-theme="dark"] .switch { background: #3a475e; }
+[data-theme="dark"] .switch::after { background: #fff; }
+[data-theme="dark"] .on > .switch { background: var(--accent); }
+[data-theme="dark"] .card { background: #1a2436; border-color: #2a3548; }
+[data-theme="dark"] .column { background: #121a2a; }
+[data-theme="dark"] .col-tab.active { background: #e5e7eb; color: #0b1120; border-color: #e5e7eb; }
+[data-theme="dark"] .col-tab.active .col-tab-count { background: rgba(11,17,32,.15); color: #0b1120; }
+[data-theme="dark"] .install-banner { background: #1e293b; border: 1px solid #2a3548; }
+[data-theme="dark"] .toast { background: #e5e7eb; color: #0b1120; }
+[data-theme="dark"] .toast.toast-error { background: #b91c1c; color: #fff; }
+[data-theme="dark"] .modal-backdrop, [data-theme="dark"] .drawer-backdrop, [data-theme="dark"] .sheet-backdrop { background: rgba(0,0,0,.6); }
+[data-theme="dark"] input, [data-theme="dark"] textarea, [data-theme="dark"] select { color-scheme: dark; }
+[data-theme="dark"] input::placeholder, [data-theme="dark"] textarea::placeholder { color: #64748b; }
+[data-theme="dark"] .advanced-editor, [data-theme="dark"] [contenteditable="true"] { color: #e5e7eb; }
+[data-theme="dark"] .tag-pick.active { background: #6366f1; border-color: #6366f1; color: #fff; }
+[data-theme="dark"] .pf-steps li::before { background: #25304a; color: #c7d2fe; }
+[data-theme="dark"] .pf-token-box { background: #12203a; }
+[data-theme="dark"] .pf-btn.danger { border-color: #7f1d1d; }
+[data-theme="dark"] .pf-btn.danger:hover { background: #3a1010; }
+[data-theme="dark"] .pf-danger { border-color: #7f1d1d; }
+[data-theme="dark"] .az-container, [data-theme="dark"] .auth-container { background: linear-gradient(180deg, #0b1120, #0e1526); }
+[data-theme="dark"] .az-card { box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+[data-theme="dark"] .az-error { background: #3a1010; color: #fca5a5; border-color: #7f1d1d; }
+[data-theme="dark"] .auth-error { background: #3a1010; color: #fca5a5; border-color: #7f1d1d; }
+[data-theme="dark"] .tag-row, [data-theme="dark"] .checkrow .pill { color: #e5e7eb; }
+[data-theme="dark"] .dropdown-item { color: #e5e7eb; }
+[data-theme="dark"] .file-upload .file-label, [data-theme="dark"] .dropzone { color: #e5e7eb; }
+[data-theme="dark"] .card-progress-text { color: #94a3b8; }
+[data-theme="dark"] .help-list code { background: #25304a; color: #c7d2fe; }

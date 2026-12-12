@@ -370,3 +370,39 @@ DO $$ BEGIN
     CREATE UNIQUE INDEX IF NOT EXISTS uq_users_mcp_token_hash ON users (mcp_token_hash);
   END IF;
 END $$;
+
+-- OAuth 2.1 para conectores MCP (Claude etc.): clientes, códigos de autorização e tokens (só hashes)
+CREATE TABLE IF NOT EXISTS oauth_clients (
+  id            SERIAL PRIMARY KEY,
+  client_id     VARCHAR(80) NOT NULL UNIQUE,
+  client_name   VARCHAR(200) NULL,
+  redirect_uris JSONB NOT NULL DEFAULT '[]'::jsonb,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS oauth_codes (
+  id             SERIAL PRIMARY KEY,
+  code_hash      VARCHAR(64) NOT NULL UNIQUE,
+  client_id      VARCHAR(80) NOT NULL,
+  user_id        INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  redirect_uri   TEXT NOT NULL,
+  code_challenge VARCHAR(128) NOT NULL,
+  scope          VARCHAR(200) NULL,
+  expires_at     TIMESTAMPTZ NOT NULL,
+  used_at        TIMESTAMPTZ NULL
+);
+
+CREATE TABLE IF NOT EXISTS oauth_tokens (
+  id                 SERIAL PRIMARY KEY,
+  client_id          VARCHAR(80) NOT NULL,
+  user_id            INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  access_token_hash  VARCHAR(64) NOT NULL UNIQUE,
+  refresh_token_hash VARCHAR(64) NOT NULL UNIQUE,
+  scope              VARCHAR(200) NULL,
+  access_expires_at  TIMESTAMPTZ NOT NULL,
+  refresh_expires_at TIMESTAMPTZ NOT NULL,
+  created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_used_at       TIMESTAMPTZ NULL,
+  revoked_at         TIMESTAMPTZ NULL
+);
+CREATE INDEX IF NOT EXISTS idx_oauth_tokens_user ON oauth_tokens (user_id);

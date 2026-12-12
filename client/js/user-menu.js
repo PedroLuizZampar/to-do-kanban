@@ -38,3 +38,20 @@ if (document.readyState === 'loading') {
 
 // Verificar se essa é uma página com a topbar e atalho Alt+P
   // Removidos: atalhos de teclado e logs
+
+// Alternância de modo escuro no menu do avatar
+(function () {
+  function sync() {
+    const item = document.getElementById('user-theme');
+    if (!item || !window.$theme) return;
+    const dark = window.$theme.get() === 'dark';
+    item.setAttribute('aria-checked', dark ? 'true' : 'false');
+    item.classList.toggle('on', dark);
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest || !e.target.closest('#user-theme')) return;
+    window.$theme && window.$theme.toggle();
+  });
+  document.addEventListener('themechange', sync);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync); else sync();
+})();

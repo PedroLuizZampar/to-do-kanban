@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-br">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<script src="/js/theme.js"></script>
+		<title>Conectar ao Kanban</title>
+		<meta name="robots" content="noindex" />
+		<meta name="theme-color" content="#4f46e5" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+		<link rel="stylesheet" href="/css/style.css" />
+		<link rel="stylesheet" href="/css/auth.css" />
+		<link rel="stylesheet" href="/css/mobile.css" />
+		<link rel="stylesheet" href="/css/pages.css" />
+		<link rel="stylesheet" href="/css/dark.css" />
+	</head>
+	<body class="page-scroll">
+		<main class="az-container">
+			<div class="az-card">
+				<div class="az-logos" aria-hidden="true">
+					<div class="az-app" id="az-app-initial">?</div>
+					<span class="material-symbols-outlined az-link">sync_alt</span>
+					<img src="/icons/icon-192.png" alt="" />
+				</div>
+
+				<!-- Erro -->
+				<div id="view-error" class="hidden">
+					<h1 class="az-title">Não foi possível conectar</h1>
+					<div class="az-error" style="margin-top:16px"><span class="material-symbols-outlined" aria-hidden="true">error</span><span id="az-error-text"></span></div>
+				</div>
+
+				<!-- Login -->
+				<div id="view-login" class="hidden" style="display:flex;flex-direction:column;gap:18px">
+					<div>
+						<h1 class="az-title">Entre no Kanban</h1>
+						<p class="az-sub" style="margin-top:6px"><b class="az-client-name">Um app</b> quer se conectar à sua conta.</p>
+					</div>
+					<div id="login-error" class="auth-error hidden"></div>
+					<form id="login-form" class="pf-form">
+						<div class="pf-field">
+							<label for="username">Usuário ou e-mail</label>
+							<input type="text" id="username" required autocomplete="username" autocapitalize="none" />
+						</div>
+						<div class="pf-field">
+							<label for="password">Senha</label>
+							<input type="password" id="password" required autocomplete="current-password" />
+						</div>
+						<button type="submit" class="pf-btn primary" style="min-height:46px;font-size:15px">Entrar</button>
+					</form>
+					<p class="az-foot">Não tem conta? <a href="/register.html" target="_blank" rel="noopener">Cadastre-se</a> e depois volte para esta tela.</p>
+				</div>
+
+				<!-- Consentimento -->
+				<div id="view-consent" class="hidden" style="display:flex;flex-direction:column;gap:18px">
+					<div>
+						<h1 class="az-title"><span class="az-client-name">Um app</span> quer acessar seu Kanban</h1>
+					</div>
+					<div class="az-user">
+						<div class="pf-avatar" id="az-avatar"></div>
+						<div class="az-user-info">
+							<strong id="az-username"></strong>
+							<span id="az-email"></span>
+						</div>
+						<button type="button" class="az-switch" id="az-switch">Trocar conta</button>
+					</div>
+					<ul class="az-perms">
+						<li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>Ver seus quadros, colunas, tarefas e tags</span></li>
+						<li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>Criar, editar, mover e excluir tarefas e colunas</span></li>
+						<li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>Criar quadros e importar dados (ex.: do Trello)</span></li>
+					</ul>
+					<div id="consent-error" class="auth-error hidden"></div>
+					<div class="az-actions">
+						<button type="button" class="pf-btn ghost" id="az-deny">Negar</button>
+						<button type="button" class="pf-btn primary" id="az-allow">Permitir acesso</button>
+					</div>
+					<p class="az-foot">Você pode desconectar quando quiser em <b>Perfil → Conectar ao Claude</b>.</p>
+				</div>
+			</div>
+		</main>
+
+		<script src="/js/auth.js"></script>
+		<script>
+			(function () {
+				const params = new URLSearchParams(location.search);
+				const $ = (id) => document.getElementById(id);
+				const show = (id) => ['view-error', 'view-login', 'view-consent'].forEach((v) => $(v).classList.toggle('hidden', v !== id));
+				const clientName = (params.get('client_name') || 'Um app').slice(0, 80);
+				document.querySelectorAll('.az-client-name').forEach((e) => { e.textContent = clientName; });
+				$('az-app-initial').textContent = clientName.trim().charAt(0).toUpperCase() || '?';
+
+				if (params.get('error') || !params.get('client_id')) {
+					$('az-error-text').textContent = params.get('error') || 'Link de autorização incompleto. Volte ao app e tente conectar de novo.';
+					show('view-error');
+					return;
+				}
+
+				function avatar(elm, user) {
+					elm.innerHTML = '';
+					if (user.avatar_url) { const i = document.createElement('img'); i.src = user.avatar_url; i.alt = ''; elm.append(i); }
+					else elm.textContent = (user.username || '?').charAt(0).toUpperCase();
+				}
+
+				async function currentUser() {
+					const token = window.$auth.getToken();
+					if (!token) return null;
+					try {
+						const r = await fetch('/api/auth/profile', { headers: { Authorization: 'Bearer ' + token } });
+						if (!r.ok) return null;
+						const data = await r.json();
+						localStorage.setItem('user', JSON.stringify(data.user));
+						return data.user;
+					} catch { return null; }
+				}
+
+				async function goConsent() {
+					const user = await currentUser();
+					if (!user) { show('view-login'); setTimeout(() => $('username').focus(), 50); return; }
+					$('az-username').textContent = user.username;
+					$('az-email').textContent = user.email || '';
+					avatar($('az-avatar'), user);
+					show('view-consent');
+				}
+
+				$('login-form').addEventListener('submit', async (e) => {
+					e.preventDefault();
+					const err = $('login-error');
+					err.classList.add('hidden');
+					try {
+						await window.$auth.login($('username').value.trim(), $('password').value);
+						await goConsent();
+					} catch (ex) {
+						err.textContent = ex.message || 'Usuário ou senha inválidos.';
+						err.classList.remove('hidden');
+					}
+				});
+
+				$('az-switch').addEventListener('click', () => {
+					localStorage.removeItem('token');
+					localStorage.removeItem('user');
+					show('view-login');
+				});
+
+				async function decide(approve) {
+					const err = $('consent-error');
+					err.classList.add('hidden');
+					const btns = [$('az-allow'), $('az-deny')];
+					btns.forEach((b) => { b.disabled = true; });
+					try {
+						const body = { approve };
+						['client_id', 'redirect_uri', 'state', 'code_challenge', 'code_challenge_method', 'scope', 'response_type', 'resource'].forEach((k) => { if (params.get(k)) body[k] = params.get(k); });
+						body.response_type = 'code';
+						const r = await fetch('/api/oauth/authorize/decision', {
+							method: 'POST',
+							headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + window.$auth.getToken() },
+							body: JSON.stringify(body),
+						});
+						const data = await r.json().catch(() => ({}));
+						if (r.status === 401) { show('view-login'); return; }
+						if (!r.ok || !data.redirect) throw new Error(data.error || 'Não foi possível concluir a autorização.');
+						if (approve) {
+							document.querySelector('#view-consent .az-title').textContent = 'Conectado! Voltando ao app…';
+						}
+						window.location.href = data.redirect;
+					} catch (ex) {
+						err.textContent = ex.message;
+						err.classList.remove('hidden');
+					} finally {
+						btns.forEach((b) => { b.disabled = false; });
+					}
+				}
+				$('az-allow').addEventListener('click', () => decide(true));
+				$('az-deny').addEventListener('click', () => decide(false));
+
+				goConsent();
+			})();
+		</script>
+	</body>
+</html>

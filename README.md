@@ -160,12 +160,19 @@ O app roda na **Vercel**: o frontend (`client/`) é servido pela CDN e a API Exp
 
 O próprio app expõe um servidor **MCP** (Model Context Protocol) em `/api/mcp`, via Streamable HTTP (stateless).
 
-1. No app, abra **Perfil → Integração MCP → Gerar novo token** e copie a URL
-   (`https://<seu-dominio>/api/mcp/kbn_...`). O token fica só com você; no banco guardamos apenas o hash.
-2. No Claude: **Configurações → Conectores → Adicionar conector personalizado** e cole a URL.
-   No Claude Code: `claude mcp add --transport http kanban https://<seu-dominio>/api/mcp/kbn_...`
-   (ou use `https://<seu-dominio>/api/mcp` com o header `Authorization: Bearer kbn_...`).
-3. Com o conector do Trello também ativo, peça por exemplo:
+**Com login (recomendado, igual aos conectores oficiais):** em **Perfil → Conectar ao Claude → Com login**, copie
+`https://<seu-dominio>/api/mcp` e cole em **Claude → Configurações → Conectores → Adicionar conector personalizado**.
+Ao clicar em *Conectar*, abre a tela de login do Kanban (`/authorize.html`); depois de *Permitir acesso* o Claude
+recebe um token OAuth. O app implementa OAuth 2.1 com PKCE e registro dinâmico de clientes
+(`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`, `/api/oauth/register|authorize|token|revoke`).
+Os apps conectados aparecem no perfil e podem ser desconectados a qualquer momento.
+
+**Com token (Claude Code, Claude Desktop, outros clientes):** em **Perfil → Conectar ao Claude → Com token**, gere um
+token pessoal `kbn_...` (no banco fica só o hash). O perfil mostra os comandos prontos, por exemplo:
+`claude mcp add --transport http kanban https://<seu-dominio>/api/mcp --header "Authorization: Bearer kbn_..."`.
+Gerar um novo token invalida o anterior; **Revogar** corta o acesso imediatamente.
+
+Com o conector do Trello também ativo, peça por exemplo:
    *"Migre meu quadro X do Trello para o meu Kanban, com etiquetas, checklists e comentários."*
 
 Ferramentas disponíveis: `list_boards`, `get_board`, `get_task`, `search_tasks`, `create_board`, `update_board`,
@@ -173,8 +180,6 @@ Ferramentas disponíveis: `list_boards`, `get_board`, `get_task`, `search_tasks`
 `delete_task`, `add_subtasks`, `update_subtask` e `import_board` (importa um quadro inteiro numa única transação:
 listas → colunas, cartões → tarefas, etiquetas → tags com as cores do Trello, checklists → subtarefas,
 comentários e links → fim da descrição, descrições Markdown → HTML do editor).
-
-Gerar um novo token invalida o anterior; **Revogar** corta o acesso imediatamente.
 
 ## 🔧 Estrutura do Projeto
 

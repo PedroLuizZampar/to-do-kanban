@@ -20,6 +20,7 @@ const { auth } = require('./middleware/auth');
 const profileController = require('./controllers/profileController');
 const attachmentController = require('./controllers/attachmentController');
 const mcpRoutes = require('./mcp/routes');
+const oauth = require('./mcp/oauth');
 
 const app = express();
 
@@ -54,6 +55,9 @@ app.use('/api/templates', auth, templateRoutes);
 
 // MCP (Model Context Protocol) — autenticado por token pessoal, ver server/mcp
 app.use('/api/mcp', mcpRoutes);
+// OAuth 2.1 para conectar o MCP com login (conectores do Claude)
+app.use('/.well-known', oauth.wellKnown);
+app.use('/api/oauth', oauth.router);
 
 // Health
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));

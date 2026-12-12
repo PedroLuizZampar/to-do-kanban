@@ -3,7 +3,7 @@
  * - Fontes/ícones de CDN: cache primeiro
  * - /api e /uploads: nunca passam pelo cache (dados sempre frescos e privados)
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `kanban-${VERSION}`;
 const SHELL = [
 	'/',
@@ -16,6 +16,8 @@ const SHELL = [
 	'/css/auth.css',
 	'/css/text-editor.css',
 	'/css/mobile.css',
+	'/css/pages.css',
+	'/css/dark.css',
 	'/js/auth.js',
 	'/js/utils.js',
 	'/js/modals.js',
@@ -24,6 +26,7 @@ const SHELL = [
 	'/js/user-menu.js',
 	'/js/mobile.js',
 	'/js/pwa.js',
+	'/js/theme.js',
 	'/favicon.svg',
 	'/manifest.webmanifest',
 	'/icons/icon-192.png',

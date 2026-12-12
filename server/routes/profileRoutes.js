@@ -27,6 +27,15 @@ router.get('/mcp-token', profileController.getMcpTokenStatus);
 router.post('/mcp-token', profileController.createMcpToken);
 router.delete('/mcp-token', profileController.revokeMcpToken);
 
+// Conexões OAuth autorizadas (ex.: Claude conectado pelo login)
+const oauth = require('../mcp/oauth');
+router.get('/mcp-connections', async (req, res, next) => {
+  try { res.json(await oauth.listConnections(req.userId)); } catch (e) { next(e); }
+});
+router.delete('/mcp-connections/:clientId', async (req, res, next) => {
+  try { await oauth.revokeConnection(req.userId, req.params.clientId); res.status(204).end(); } catch (e) { next(e); }
+});
+
 // Excluir conta
 router.delete('/', profileController.deleteAccount);
 
