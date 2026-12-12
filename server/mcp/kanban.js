@@ -473,4 +473,6 @@ module.exports = {
 	createBoard, updateBoard, createColumn, updateColumn, deleteColumn, createTag,
 	createTask, updateTask, moveTask, deleteTask, addSubtasks, updateSubtask,
 	importBoard,
+	// helpers reaproveitados por scripts de migração
+	buildDescription, checklistsToSubtasks,
 };
