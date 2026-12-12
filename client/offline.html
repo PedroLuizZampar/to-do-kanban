@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-br">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="theme-color" content="#4f46e5" />
+		<title>Sem conexão - Kanban</title>
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<style>
+			html, body { height: 100%; margin: 0; }
+			body { font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: linear-gradient(180deg, #f7f8fb, #eef2f7); color: #0f172a; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; text-align: center; }
+			.box { max-width: 360px; }
+			img { width: 72px; height: 72px; border-radius: 18px; }
+			h1 { font-size: 20px; margin: 16px 0 8px; }
+			p { color: #5b6472; margin: 0 0 20px; line-height: 1.5; }
+			button { background: #3b82f6; color: #fff; border: 0; border-radius: 12px; padding: 12px 20px; font-size: 16px; font-weight: 600; }
+		</style>
+	</head>
+	<body>
+		<div class="box">
+			<img src="/icons/icon-192.png" alt="" />
+			<h1>Você está sem conexão</h1>
+			<p>O Kanban precisa de internet para carregar e salvar suas tarefas. Assim que a conexão voltar, é só tentar de novo.</p>
+			<button onclick="location.reload()">Tentar novamente</button>
+		</div>
+	</body>
+</html>
