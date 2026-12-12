@@ -2,12 +2,17 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm install",
-  "buildCommand": "npm run db:setup",
+  "buildCommand": "if [ \"$VERCEL_ENV\" = \"production\" ]; then npm run db:setup; else echo \"Preview: migracoes ignoradas (sem banco configurado)\"; fi",
   "outputDirectory": "client",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api"
+    }
   ],
   "functions": {
-    "api/index.js": { "maxDuration": 300 }
+    "api/index.js": {
+      "maxDuration": 300
+    }
   }
 }
