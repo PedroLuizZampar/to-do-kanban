@@ -1,6 +1,7 @@
 'use strict';
 
 const User = require('../models/User');
+const mcpTokens = require('../mcp/token');
 
 module.exports = {
   async updateProfile(req, res, next) {
@@ -72,6 +73,24 @@ module.exports = {
   res.setHeader('Content-Length', buf.length);
   res.setHeader('Cache-Control', 'public, max-age=300');
   return res.end(buf);
+    } catch (e) { next(e); }
+  },
+
+  async getMcpTokenStatus(req, res, next) {
+    try { res.json(await mcpTokens.status(req.userId)); } catch (e) { next(e); }
+  },
+
+  async createMcpToken(req, res, next) {
+    try {
+      const token = await mcpTokens.issue(req.userId);
+      res.status(201).json({ token });
+    } catch (e) { next(e); }
+  },
+
+  async revokeMcpToken(req, res, next) {
+    try {
+      await mcpTokens.revoke(req.userId);
+      res.status(204).end();
     } catch (e) { next(e); }
   },
 

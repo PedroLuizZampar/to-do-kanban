@@ -19,12 +19,13 @@ const profileRoutes = require('./routes/profileRoutes');
 const { auth } = require('./middleware/auth');
 const profileController = require('./controllers/profileController');
 const attachmentController = require('./controllers/attachmentController');
+const mcpRoutes = require('./mcp/routes');
 
 const app = express();
 
 // Middlewares
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 app.use(morgan('dev'));
 
 // Static frontend
@@ -51,6 +52,9 @@ app.use('/api/subtasks', auth, subtaskRoutes);
 app.use('/api/boards', auth, boardRoutes);
 app.use('/api/templates', auth, templateRoutes);
 
+// MCP (Model Context Protocol) — autenticado por token pessoal, ver server/mcp
+app.use('/api/mcp', mcpRoutes);
+
 // Health
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
@@ -61,9 +65,13 @@ app.use((err, req, res, next) => {
 	res.status(err.status || 500).json({ error: err.message || 'Erro interno' });
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-	console.log(`Servidor rodando em http://localhost:${PORT}`);
-});
+// Na Vercel o app é exportado como função serverless (api/index.js);
+// localmente (ou em qualquer host tradicional) sobe o servidor HTTP.
+if (require.main === module) {
+	const PORT = process.env.PORT || 3000;
+	app.listen(PORT, () => {
+		console.log(`Servidor rodando em http://localhost:${PORT}`);
+	});
+}
 
 module.exports = app;

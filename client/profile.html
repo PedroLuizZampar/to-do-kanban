@@ -61,6 +61,23 @@
         </form>
 
         <hr style="margin: 16px 0; border: none; border-top: 1px solid var(--border);" />
+        <section id="mcp-section" style="display: flex; flex-direction: column; gap: 8px;">
+          <h3 style="margin: 0;">Integração MCP (Claude e outras IAs)</h3>
+          <p class="muted" style="margin: 0;">Gere um token pessoal para conectar este Kanban a um cliente MCP (ex.: conector personalizado do Claude). Com ele a IA pode ler e criar quadros, colunas e tarefas em seu nome — inclusive importar quadros do Trello.</p>
+          <p id="mcp-status" class="muted" style="margin: 0;">Carregando…</p>
+          <div id="mcp-result" class="hidden" style="display: flex; flex-direction: column; gap: 6px;">
+            <small>URL do conector (copie agora: o token não será mostrado novamente):</small>
+            <div style="display: flex; gap: 6px;">
+              <input id="mcp-url" type="text" readonly style="flex: 1; font-family: monospace;" />
+              <button type="button" id="btn-mcp-copy" class="btn-ghost"><span class="material-symbols-outlined">content_copy</span></button>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" id="btn-mcp-generate">Gerar novo token</button>
+            <button type="button" id="btn-mcp-revoke" class="btn-danger hidden">Revogar</button>
+          </div>
+        </section>
+        <hr style="margin: 16px 0; border: none; border-top: 1px solid var(--border);" />
         <button id="btn-delete" class="btn-danger">Excluir minha conta</button>
       </div>
     </main>
@@ -212,6 +229,57 @@
               });
             }
           } catch (err) { showError(err.message || 'Erro ao salvar'); }
+        });
+
+        // ---- Integração MCP ----
+        const mcpAuth = () => ({ 'Authorization': 'Bearer ' + window.$auth.getToken() });
+        async function loadMcpStatus() {
+          const st = document.getElementById('mcp-status');
+          try {
+            const r = await fetch('/api/profile/mcp-token', { headers: mcpAuth() });
+            const data = await r.json();
+            if (!r.ok) throw new Error(data.error || 'Falha');
+            st.textContent = data.active
+              ? 'Token ativo desde ' + new Date(data.created_at).toLocaleString('pt-BR') + '. Gerar um novo invalida o atual.'
+              : 'Nenhum token ativo.';
+            document.getElementById('btn-mcp-revoke').classList.toggle('hidden', !data.active);
+          } catch (err) { st.textContent = 'Não foi possível carregar o status do token.'; }
+        }
+        loadMcpStatus();
+
+        document.getElementById('btn-mcp-generate').addEventListener('click', async () => {
+          const ok = await (window.$modals?.confirm ? window.$modals.confirm({
+            title: 'Gerar token MCP',
+            message: 'Um novo token será criado e o anterior (se houver) deixará de funcionar. Continuar?'
+          }) : Promise.resolve(confirm('Gerar novo token MCP?')));
+          if (!ok) return;
+          try {
+            const r = await fetch('/api/profile/mcp-token', { method: 'POST', headers: mcpAuth() });
+            const data = await r.json();
+            if (!r.ok) throw new Error(data.error || 'Falha ao gerar token');
+            const input = document.getElementById('mcp-url');
+            input.value = window.location.origin + '/api/mcp/' + data.token;
+            document.getElementById('mcp-result').classList.remove('hidden');
+            input.select();
+            await loadMcpStatus();
+          } catch (err) { showError(err.message || 'Erro ao gerar token'); }
+        });
+
+        document.getElementById('btn-mcp-copy').addEventListener('click', async () => {
+          const input = document.getElementById('mcp-url');
+          try { await navigator.clipboard.writeText(input.value); } catch (_) { input.select(); document.execCommand('copy'); }
+          if (window.$modals?.toast) window.$modals.toast('URL copiada');
+        });
+
+        document.getElementById('btn-mcp-revoke').addEventListener('click', async () => {
+          const ok = await (window.$modals?.confirm ? window.$modals.confirm({
+            title: 'Revogar token MCP',
+            message: 'Clientes MCP conectados com o token atual perderão o acesso. Continuar?'
+          }) : Promise.resolve(confirm('Revogar token?')));
+          if (!ok) return;
+          await fetch('/api/profile/mcp-token', { method: 'DELETE', headers: mcpAuth() });
+          document.getElementById('mcp-result').classList.add('hidden');
+          await loadMcpStatus();
         });
 
         document.getElementById('btn-delete').addEventListener('click', async () => {

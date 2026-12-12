@@ -146,11 +146,44 @@ Ao ativar filtros o botão ganha um destaque e uma badge com a contagem:
 - **Crie templates** com prazos automáticos (ex: +3 dias, +2 horas)
 - **Acompanhe status** pelos indicadores coloridos nos cartões
 
+## ☁️ Deploy (Vercel + Neon)
+
+O app roda na **Vercel**: o frontend (`client/`) é servido pela CDN e a API Express roda como função serverless
+(`api/index.js` → `server/app.js`). Não há servidor "dormindo" como no plano gratuito do Render.
+
+- `vercel.json` define: build = `npm run db:setup` (aplica as migrações idempotentes a cada deploy),
+  saída estática = `client/` e reescrita de `/api/*` para a função.
+- Variáveis de ambiente na Vercel: `DATABASE_URL` (string de conexão do Neon) e `JWT_SECRET`.
+- Localmente nada muda: `npm start` continua subindo o servidor em `http://localhost:3000`.
+
+## 🤖 Servidor MCP (integração com o Claude / migração do Trello)
+
+O próprio app expõe um servidor **MCP** (Model Context Protocol) em `/api/mcp`, via Streamable HTTP (stateless).
+
+1. No app, abra **Perfil → Integração MCP → Gerar novo token** e copie a URL
+   (`https://<seu-dominio>/api/mcp/kbn_...`). O token fica só com você; no banco guardamos apenas o hash.
+2. No Claude: **Configurações → Conectores → Adicionar conector personalizado** e cole a URL.
+   No Claude Code: `claude mcp add --transport http kanban https://<seu-dominio>/api/mcp/kbn_...`
+   (ou use `https://<seu-dominio>/api/mcp` com o header `Authorization: Bearer kbn_...`).
+3. Com o conector do Trello também ativo, peça por exemplo:
+   *"Migre meu quadro X do Trello para o meu Kanban, com etiquetas, checklists e comentários."*
+
+Ferramentas disponíveis: `list_boards`, `get_board`, `get_task`, `search_tasks`, `create_board`, `update_board`,
+`create_column`, `update_column`, `delete_column`, `create_tag`, `create_task`, `update_task`, `move_task`,
+`delete_task`, `add_subtasks`, `update_subtask` e `import_board` (importa um quadro inteiro numa única transação:
+listas → colunas, cartões → tarefas, etiquetas → tags com as cores do Trello, checklists → subtarefas,
+comentários e links → fim da descrição, descrições Markdown → HTML do editor).
+
+Gerar um novo token invalida o anterior; **Revogar** corta o acesso imediatamente.
+
 ## 🔧 Estrutura do Projeto
 
 ```
 to-do-kanban/
+├── api/
+│   └── index.js        # Entrada da função serverless (Vercel)
 ├── server/
+│   ├── mcp/            # Servidor MCP (ferramentas, token, rota)
 │   ├── controllers/     # Lógica de negócio
 │   ├── models/         # Acesso ao banco
 │   ├── routes/         # Rotas da API

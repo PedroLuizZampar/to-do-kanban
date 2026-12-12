@@ -63,6 +63,8 @@ CREATE TABLE users (
   avatar_url      TEXT NULL,
   avatar_blob     BYTEA NULL,
   avatar_mime     TEXT NULL,
+  mcp_token_hash  VARCHAR(64) NULL UNIQUE,
+  mcp_token_created_at TIMESTAMPTZ NULL,
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
   CONSTRAINT uq_users_username UNIQUE (username)

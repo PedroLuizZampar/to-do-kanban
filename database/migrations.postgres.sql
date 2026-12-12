@@ -358,3 +358,15 @@ DO $$ BEGIN
         CREATE TRIGGER trg_users_default_board AFTER INSERT ON users FOR EACH ROW EXECUTE FUNCTION create_default_board_for_user();
     END IF;
 END $$;
+
+-- Token pessoal para acesso via MCP (guardamos apenas o hash SHA-256)
+DO $$ BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'users' AND column_name = 'mcp_token_hash'
+  ) THEN
+    ALTER TABLE users ADD COLUMN mcp_token_hash VARCHAR(64) NULL;
+    ALTER TABLE users ADD COLUMN mcp_token_created_at TIMESTAMPTZ NULL;
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_users_mcp_token_hash ON users (mcp_token_hash);
+  END IF;
+END $$;

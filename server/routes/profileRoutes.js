@@ -22,6 +22,11 @@ router.delete('/avatar', profileController.deleteAvatar);
 // Obter avatar atual do usuário autenticado (stream do banco)
 router.get('/avatar', profileController.getOwnAvatar);
 
+// Token pessoal do MCP (integração com Claude e outros clientes MCP)
+router.get('/mcp-token', profileController.getMcpTokenStatus);
+router.post('/mcp-token', profileController.createMcpToken);
+router.delete('/mcp-token', profileController.revokeMcpToken);
+
 // Excluir conta
 router.delete('/', profileController.deleteAccount);
 

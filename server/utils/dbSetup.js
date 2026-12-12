@@ -18,6 +18,16 @@ async function ensureDatabaseExists({ host, user, password, port, database, ssl 
 }
 
 async function main() {
+	if (process.env.DATABASE_URL) {
+		// Banco gerenciado (ex.: Neon): o database já existe, só aplica migrações.
+		const { buildConfig } = require('../config/database');
+		const client = new Client(buildConfig());
+		await client.connect();
+		await applySchema(client);
+		await client.end();
+		return;
+	}
+
 	const DB_HOST = process.env.DB_HOST || 'localhost';
 	const DB_USER = process.env.DB_USER || 'postgres';
 	const DB_PASSWORD = process.env.DB_PASSWORD || '';
@@ -29,7 +39,11 @@ async function main() {
 
 	const client = new Client({ host: DB_HOST, user: DB_USER, password: DB_PASSWORD, port: DB_PORT, database: DB_NAME, ssl: DB_SSL });
 	await client.connect();
+	await applySchema(client);
+	await client.end();
+}
 
+async function applySchema(client) {
 	const RESET = /^true$/i.test(process.env.DB_RESET || 'false');
 	const baseA = path.join(__dirname, '..', '..', 'database');
 	const baseB = path.join(__dirname, '..', '..', '..', 'database');
@@ -50,7 +64,6 @@ async function main() {
 	}
 
 	console.log('Banco, schema e seed aplicados com sucesso.');
-	await client.end();
 }
 
 main().catch((err) => {
