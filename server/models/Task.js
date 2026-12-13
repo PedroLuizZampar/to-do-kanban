@@ -1,5 +1,46 @@
 const db = require('./database');
 
+// Carrega tags, subtarefas, responsáveis e anexos de várias tarefas com 4 consultas no total
+// (antes eram 4 consultas por tarefa, em sequência).
+async function hydrate(tasks, { full = true } = {}) {
+	if (!tasks.length) return tasks;
+	const ids = tasks.map((t) => t.id);
+	const byTask = (rows) => {
+		const m = new Map();
+		for (const r of rows) {
+			const { __task_id, ...rest } = r;
+			if (!m.has(__task_id)) m.set(__task_id, []);
+			m.get(__task_id).push(rest);
+		}
+		return m;
+	};
+	const [tags, subtasks, assignees, atts] = await Promise.all([
+		db.query(
+			`SELECT tt.task_id AS __task_id, tg.* FROM task_tags tt INNER JOIN tags tg ON tg.id = tt.tag_id
+			  WHERE tt.task_id = ANY(?::int[]) ORDER BY tt.task_id, tt.position ASC, tg.id ASC`,
+			[ids]
+		),
+		full ? db.query('SELECT task_id AS __task_id, * FROM subtasks WHERE task_id = ANY(?::int[]) ORDER BY task_id, position ASC, id ASC', [ids]) : [],
+		full ? db.query(
+			`SELECT ta.task_id AS __task_id, u.id, u.username, u.email, u.avatar_url
+			   FROM task_assignees ta JOIN users u ON u.id = ta.user_id
+			  WHERE ta.task_id = ANY(?::int[]) ORDER BY ta.task_id, u.username ASC`,
+			[ids]
+		) : [],
+		full ? db.query('SELECT task_id AS __task_id, id, filename, mime, size_bytes, created_at FROM task_attachments WHERE task_id = ANY(?::int[]) ORDER BY task_id, id ASC', [ids]) : [],
+	]);
+	const mTags = byTask(tags), mSub = byTask(subtasks), mAss = byTask(assignees), mAtt = byTask(atts);
+	for (const t of tasks) {
+		t.tags = mTags.get(t.id) || [];
+		if (full) {
+			t.subtasks = mSub.get(t.id) || [];
+			t.assignees = mAss.get(t.id) || [];
+			t.attachments = (mAtt.get(t.id) || []).map((a) => ({ ...a, url: `/api/attachments/${a.id}` }));
+		}
+	}
+	return tasks;
+}
+
 async function list(boardId) {
 	let tasks;
 	if (boardId) {
@@ -10,60 +51,19 @@ async function list(boardId) {
 	} else {
 		tasks = await db.query('SELECT * FROM tasks ORDER BY position ASC, id ASC');
 	}
-	for (const t of tasks) {
-		t.tags = await db.query(
-			' SELECT tg.* FROM tags tg INNER JOIN task_tags tt ON tt.tag_id = tg.id WHERE tt.task_id = ? ORDER BY tt.position ASC, tg.id ASC',
-			[t.id]
-		);
-		// subtarefas
-		t.subtasks = await db.query(
-			'SELECT * FROM subtasks WHERE task_id = ? ORDER BY position ASC, id ASC',
-			[t.id]
-		);
-		// assignees
-		t.assignees = await db.query(
-			`SELECT u.id, u.username, u.email, u.avatar_url
-			 FROM task_assignees ta JOIN users u ON u.id = ta.user_id WHERE ta.task_id = ? ORDER BY u.username ASC`,
-			[t.id]
-		);
-		// attachments (somente metadados e URL)
-		const atts = await db.query('SELECT id, filename, mime, size_bytes, created_at FROM task_attachments WHERE task_id = ? ORDER BY id ASC', [t.id]);
-		t.attachments = atts.map(a => ({ ...a, url: `/api/attachments/${a.id}` }));
-	}
-	return tasks;
+	return hydrate(tasks);
 }
 
 async function listByCategory(categoryId) {
 	const tasks = await db.query('SELECT * FROM tasks WHERE category_id = ? ORDER BY position ASC, id ASC', [categoryId]);
-	for (const t of tasks) {
-		t.tags = await db.query(
-			'SELECT tg.* FROM tags tg INNER JOIN task_tags tt ON tt.tag_id = tg.id WHERE tt.task_id = ? ORDER BY tt.position ASC, tg.id ASC',
-			[t.id]
-		);
-	}
-	return tasks;
+	return hydrate(tasks, { full: false });
 }
 
 async function get(id) {
 	const rows = await db.query('SELECT * FROM tasks WHERE id = ?', [id]);
 	if (!rows[0]) return null;
-	const task = rows[0];
-	task.tags = await db.query(
-		'SELECT tg.* FROM tags tg INNER JOIN task_tags tt ON tt.tag_id = tg.id WHERE tt.task_id = ? ORDER BY tt.position ASC, tg.id ASC',
-		[id]
-	);
-	// subtarefas
-	task.subtasks = await db.query('SELECT * FROM subtasks WHERE task_id = ? ORDER BY position ASC, id ASC', [id]);
-	// assignees
-	task.assignees = await db.query(
-		`SELECT u.id, u.username, u.email, u.avatar_url
-		 FROM task_assignees ta JOIN users u ON u.id = ta.user_id WHERE ta.task_id = ? ORDER BY u.username ASC`,
-		[id]
-	);
-	// attachments
-		const atts = await db.query('SELECT id, filename, mime, size_bytes, created_at FROM task_attachments WHERE task_id = ? ORDER BY id ASC', [id]);
-		task.attachments = atts.map(a => ({ ...a, url: `/api/attachments/${a.id}` }));
-	return task;
+	await hydrate(rows);
+	return rows[0];
 }
 
 async function create({ title, description, category_id, due_at }) {
@@ -85,6 +85,17 @@ async function remove(id) {
 	await db.query('DELETE FROM tasks WHERE id = ?', [id]);
 }
 
+// Grava as posições 1..n na ordem dada, num único UPDATE (antes era um UPDATE por tarefa)
+async function setPositions(ids) {
+	if (!ids.length) return;
+	await db.query(
+		`UPDATE tasks t SET position = v.pos
+		   FROM unnest(?::int[]) WITH ORDINALITY AS v(id, pos)
+		  WHERE t.id = v.id AND t.position IS DISTINCT FROM v.pos`,
+		[ids]
+	);
+}
+
 async function move(id, toCategoryId, toPosition) {
 	// Reposiciona task na nova categoria e reorganiza posições corretamente
 	const task = await get(id);
@@ -93,12 +104,9 @@ async function move(id, toCategoryId, toPosition) {
 	const fromCategoryId = task.category_id;
 
 	// 1) Compacta posições na categoria de origem (excluindo a task a mover)
-	if (fromCategoryId) {
+	if (fromCategoryId && Number(fromCategoryId) !== Number(toCategoryId)) {
 		const others = await db.query('SELECT id FROM tasks WHERE category_id = ? AND id <> ? ORDER BY position ASC', [fromCategoryId, id]);
-		let pos = 1;
-		for (const o of others) {
-			await db.query('UPDATE tasks SET position = ? WHERE id = ?', [pos++, o.id]);
-		}
+		await setPositions(others.map((o) => o.id));
 	}
 
 	// 2) Monta a nova ordem na categoria destino (sem a task, e insere na posição desejada)
@@ -111,10 +119,7 @@ async function move(id, toCategoryId, toPosition) {
 
 	// 3) Garante a categoria da task e aplica as posições finais no destino
 	await db.query('UPDATE tasks SET category_id = ? WHERE id = ?', [toCategoryId, id]);
-	let pos = 1;
-	for (const tid of destIds) {
-		await db.query('UPDATE tasks SET position = ? WHERE id = ?', [pos++, tid]);
-	}
+	await setPositions(destIds);
 
 	return get(id);
 }
@@ -122,14 +127,11 @@ async function move(id, toCategoryId, toPosition) {
 async function reorder(categoryId, orderIds) {
 	const existing = await db.query('SELECT id FROM tasks WHERE category_id = ? ORDER BY position ASC', [categoryId]);
 	const map = new Set(existing.map((r) => r.id));
-	let pos = 1;
-	for (const tid of orderIds) {
-		if (map.has(tid)) await db.query('UPDATE tasks SET position = ? WHERE id = ?', [pos++, tid]);
-	}
-	// compact for any leftovers
-	const leftovers = await db.query('SELECT id FROM tasks WHERE category_id = ? ORDER BY position ASC', [categoryId]);
-	pos = 1;
-	for (const r of leftovers) await db.query('UPDATE tasks SET position = ? WHERE id = ?', [pos++, r.id]);
+	// ordem pedida primeiro; as que ficaram de fora mantêm a ordem relativa no fim
+	const ordered = orderIds.filter((tid) => map.has(tid));
+	const seen = new Set(ordered);
+	existing.forEach((r) => { if (!seen.has(r.id)) ordered.push(r.id); });
+	await setPositions(ordered);
 	return listByCategory(categoryId);
 }
 

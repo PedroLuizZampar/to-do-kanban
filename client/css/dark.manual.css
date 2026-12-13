@@ -29,3 +29,4 @@
 [data-theme="dark"] .file-upload .file-label, [data-theme="dark"] .dropzone { color: #e5e7eb; }
 [data-theme="dark"] .card-progress-text { color: #94a3b8; }
 [data-theme="dark"] .help-list code { background: #25304a; color: #c7d2fe; }
+[data-theme="dark"] .card-actions .btn-ghost:active { background: #222d42; }

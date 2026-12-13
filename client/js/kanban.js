@@ -20,7 +20,9 @@ const Board = (() => {
 		board.addEventListener('drop', allowInside);
 	} catch {}
 
-	let state = { categories: [], tasks: [], tags: [] };
+	let state = { categories: [], tasks: [], tags: [], boardId: null };
+	// Celular/tablet: sem arrastar (segurar o cartão), as ações ficam em botões
+	const TOUCH_UI = () => window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
 
 	// Busca global (termo digitado no campo da topbar)
 	let searchTerm = '';
@@ -342,6 +344,7 @@ const Board = (() => {
 			avatarsWrap.append(more);
 		}
 		$card.insertBefore(avatarsWrap, $card.querySelector('.card-actions'));
+		if (TOUCH_UI()) $card.removeAttribute('draggable');
 		$card.addEventListener('dragstart', (e) => { DND_KIND = 'card'; e.dataTransfer.setData('text/plain', String(task.id)); });
 		$card.addEventListener('dragend', () => { DND_KIND = null; });
 		$card.querySelector('.btn-edit').addEventListener('click', async () => {
@@ -382,6 +385,7 @@ const Board = (() => {
 		columns.forEach(col => {
 			const header = col.querySelector('.column-header');
 			if (!header) return; // ignora tiles sem header
+			if (TOUCH_UI()) { header.removeAttribute('draggable'); return; }
 			header.setAttribute('draggable', 'true');
 			header.addEventListener('dragstart', () => { DND_KIND = 'column'; dragSrc = col; col.classList.add('dragging'); });
 			// Quando arrastando cartão sobre o cabeçalho, impedir texto e permitir soltar (vai ao final da coluna)
@@ -434,10 +438,13 @@ const Board = (() => {
 	}
 
 	async function load() {
+		const boardId = window.$utils.getBoardId();
 		const [categories, tasks, tags] = await Promise.all([
 			api.get('/api/categories'), api.get('/api/tasks'), api.get('/api/tags'),
 		]);
-		state = { categories, tasks, tags };
+		// Se o usuário trocou de quadro enquanto carregava, descarta esta resposta
+		if (boardId !== window.$utils.getBoardId()) return;
+		state = { categories, tasks, tags, boardId };
 		loadPersistedFilters();
 		// Preenche campo search se existir
 		try {

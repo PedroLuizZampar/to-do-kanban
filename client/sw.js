@@ -3,7 +3,7 @@
  * - Fontes/ícones de CDN: cache primeiro
  * - /api e /uploads: nunca passam pelo cache (dados sempre frescos e privados)
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `kanban-${VERSION}`;
 const SHELL = [
 	'/',

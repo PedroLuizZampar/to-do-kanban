@@ -222,19 +222,32 @@ function tagForm(initial = {}) {
 	return content;
 }
 
+// Membros do quadro mudam pouco: guarda por 2 minutos para não refazer a busca a cada tarefa aberta
+const _membersCache = new Map();
+async function getBoardMembersCached(boardId) {
+	if (!boardId) return [];
+	const hit = _membersCache.get(boardId);
+	if (hit && Date.now() - hit.t < 120000) return hit.data;
+	try {
+		const data = await api.get(`/api/boards/${boardId}/invite/users?mode=members`);
+		_membersCache.set(boardId, { t: Date.now(), data });
+		return data;
+	} catch { return hit ? hit.data : []; }
+}
+
 async function taskForm(initial = {}) {
 	const isTemplateMode = !!initial.__templateMode;
-	const cats = await api.get('/api/categories');
-	const tags = await api.get(`/api/tags?boardId=${encodeURIComponent(window.$utils.getBoardId() || '')}`);
-	// Tarefas do board atual para montar opções de posição
-	let allTasks = [];
-	try {
-		const bid = window.$utils.getBoardId();
-		if (bid) allTasks = await api.get(`/api/tasks?boardId=${encodeURIComponent(bid)}`);
-	} catch {}
-	// carrega membros do quadro atual para atribuição
-	let members = [];
-	try { members = await api.get(`/api/boards/${window.$utils.getBoardId()}/invite/users?mode=members`); } catch {}
+	// Desempenho: colunas, tags e tarefas já estão carregadas no quadro (window.$board);
+	// só buscamos do servidor o que faltar, e tudo em paralelo.
+	const bidNow = window.$utils.getBoardId();
+	const boardState = window.$board?._debugState?.() || null;
+	const useState = !!(boardState && Array.isArray(boardState.categories) && boardState.categories.length && boardState.boardId === bidNow);
+	const [cats, tags, allTasks, members] = await Promise.all([
+		useState ? boardState.categories.slice() : api.get('/api/categories'),
+		useState ? boardState.tags.slice() : api.get(`/api/tags?boardId=${encodeURIComponent(bidNow || '')}`),
+		useState ? boardState.tasks.slice() : (bidNow ? api.get(`/api/tasks?boardId=${encodeURIComponent(bidNow)}`).catch(() => []) : []),
+		getBoardMembersCached(bidNow),
+	]);
 	const title = el('input', { value: initial.title || '', placeholder: 'Título' });
 
 	// Campos de prazo (data e hora separados)
@@ -1978,14 +1991,15 @@ async function taskForm(initial = {}) {
 						} else {
 							if (initial.id) saved = await api.put(`/api/tasks/${initial.id}`, payload);
 							else saved = await api.post('/api/tasks', payload);
-							const tagsArr = selectedTagsOrder.slice();
-							await api.post(`/api/tasks/${saved.id}/tags`, { tags: tagsArr });
 						}
 				// Operações somente para tarefas (não em modo template)
 				if (!isTemplateMode) {
 					// salvar responsáveis
 					const assigneesArr = Array.from(selectedAssignees);
-					await api.post(`/api/tasks/${saved.id}/assignees`, { userIds: assigneesArr });
+					await Promise.all([
+						api.post(`/api/tasks/${saved.id}/tags`, { tags: selectedTagsOrder.slice() }),
+						api.post(`/api/tasks/${saved.id}/assignees`, { userIds: assigneesArr }),
+					]);
 					// salva subtarefas criadas no modo temporário
 					// valida duplicidade antes de enviar
 					{
@@ -2011,7 +2025,8 @@ async function taskForm(initial = {}) {
 						}
 					}
 					// Após salvar, mover para a posição selecionada
-					try { await api.post(`/api/tasks/${saved.id}/move`, { toCategoryId: Number(chosenCatId), toPosition: Number(chosenPos || 1) }); } catch {}
+					const samePlace = initial.id && Number(initial.category_id) === Number(chosenCatId) && Number(initial.position) === Number(chosenPos || 1);
+					if (!samePlace) { try { await api.post(`/api/tasks/${saved.id}/move`, { toCategoryId: Number(chosenCatId), toPosition: Number(chosenPos || 1) }); } catch {} }
 				}
 					Modal.close();
 						if (!isTemplateMode) document.dispatchEvent(new CustomEvent('refreshBoard'));
@@ -2023,7 +2038,8 @@ async function taskForm(initial = {}) {
 			} }, 'Salvar'),
 		]),
 	]);
-		await loadTemplatesForBoard();
+	// Templates só aparecem ao criar tarefa; carregam em segundo plano sem atrasar a abertura
+	if (!isTemplateMode && !initial.id) loadTemplatesForBoard();
 	// ao retomar este modal (após fechar o de nova tag), recarrega tags e re-renderiza buckets
 	content.addEventListener('modal:resumed', async () => {
 		try {

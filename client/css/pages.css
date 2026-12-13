@@ -21,12 +21,13 @@
 /* Botões das páginas */
 .pf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 9px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: none; border: 1px solid transparent; }
 .pf-btn:hover { transform: none; box-shadow: none; filter: brightness(.97); }
-.pf-btn .material-symbols-outlined { font-size: 19px; }
+.pf-btn .material-symbols-outlined { font-size: 19px; color: inherit; }
 .pf-btn.primary { background: var(--accent); color: #fff; }
 .pf-btn.ghost { background: transparent; color: var(--fg); border-color: var(--border); }
 .pf-btn.ghost:hover { background: #f3f6fb; }
 .pf-btn.danger { background: transparent; color: var(--danger); border-color: #fecaca; }
 .pf-btn.danger:hover { background: #fef2f2; }
+.pf-btn.pf-btn-remove:hover, .pf-btn.pf-btn-remove:focus-visible { color: var(--danger); border-color: var(--danger); background: transparent; }
 .pf-btn.danger-solid { background: var(--danger); color: #fff; }
 .pf-btn.small { min-height: 34px; padding: 6px 12px; font-size: 13px; }
 

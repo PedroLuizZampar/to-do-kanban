@@ -97,7 +97,7 @@
 					it.active ? el('span', { class: 'material-symbols-outlined sheet-check', 'aria-hidden': 'true' }, 'check') : '',
 				]);
 				btn.addEventListener('click', async () => {
-					closeSheet();
+					if (!it.stay) closeSheet();
 					try { await it.onClick?.(); } catch (err) { console.error(err); window.$modals?.toast?.show?.('Não foi possível concluir a ação.', { error: true }); }
 				});
 				list.append(btn);
@@ -252,13 +252,12 @@
 			maybeRunStartAction();
 		}).observe(board, { childList: true });
 
-		/* ---------------- Cartões: toque abre, botão "mover" troca de coluna ---------------- */
+		/* ---------------- Cartões: toque abre; botão ⋮ abre as ações (sem arrastar no celular) ---------------- */
 		board.addEventListener('click', (e) => {
-			const moveBtn = e.target.closest('.btn-move');
-			if (moveBtn) {
+			const menuBtn = e.target.closest('.btn-card-menu');
+			if (menuBtn) {
 				e.stopPropagation();
-				const card = moveBtn.closest('.card');
-				openMoveSheet(card);
+				openCardMenu(menuBtn.closest('.card'));
 				return;
 			}
 			const card = e.target.closest('.card');
@@ -266,11 +265,53 @@
 			card.querySelector('.btn-edit')?.click();
 		});
 
+		// Tarefas da coluna na ordem salva (posição), independente de filtros visuais
+		function columnTasks(catId) {
+			const tasks = window.$board?._debugState?.().tasks || [];
+			return tasks.filter((t) => t.category_id === catId).sort((a, b) => (a.position - b.position) || (a.id - b.id));
+		}
+
+		async function moveTask(taskId, toCategoryId, toPosition, message) {
+			try {
+				await api.post(`/api/tasks/${taskId}/move`, { toCategoryId, toPosition });
+				await window.$board.load();
+				if (message) window.$modals?.toast?.show?.(message);
+			} catch (err) {
+				console.error(err);
+				window.$modals?.toast?.show?.('Não foi possível mover a tarefa.', { error: true });
+			}
+		}
+
+		function openCardMenu(card) {
+			const taskId = Number(card?.dataset.taskId);
+			if (!taskId) return;
+			const catId = Number(card.closest('.column')?.dataset.categoryId);
+			const title = card.querySelector('.card-title')?.textContent || 'Tarefa';
+			const list = columnTasks(catId);
+			const idx = list.findIndex((t) => t.id === taskId); // 0-based
+			const n = list.length;
+			const pos = idx + 1;
+			const items = [{ icon: 'edit', label: 'Abrir e editar', onClick: () => card.querySelector('.btn-edit')?.click() }];
+			if (n > 1 && idx > -1) {
+				items.push({ separator: true });
+				if (idx > 0) items.push({ icon: 'arrow_upward', label: 'Subir uma posição', meta: `${pos}º → ${pos - 1}º`, onClick: () => moveTask(taskId, catId, pos - 1) });
+				if (idx < n - 1) items.push({ icon: 'arrow_downward', label: 'Descer uma posição', meta: `${pos}º → ${pos + 1}º`, onClick: () => moveTask(taskId, catId, pos + 1) });
+				if (idx > 1) items.push({ icon: 'vertical_align_top', label: 'Mover para o topo', onClick: () => moveTask(taskId, catId, 1, 'Movida para o topo') });
+				if (idx < n - 2) items.push({ icon: 'vertical_align_bottom', label: 'Mover para o fim', onClick: () => moveTask(taskId, catId, n, 'Movida para o fim') });
+			}
+			if (columns().length > 1) {
+				items.push({ separator: true });
+				items.push({ icon: 'swap_horiz', label: 'Mover para outra coluna', stay: true, onClick: () => openMoveSheet(card) });
+			}
+			items.push({ separator: true });
+			items.push({ icon: 'delete', label: 'Excluir tarefa', danger: true, onClick: () => card.querySelector('.btn-delete')?.click() });
+			openSheet(title, items, { subtitle: n > 1 && idx > -1 ? `Posição ${pos} de ${n} nesta coluna` : '' });
+		}
+
 		function openMoveSheet(card) {
 			const taskId = Number(card?.dataset.taskId);
 			if (!taskId) return;
-			const fromCol = card.closest('.column');
-			const fromId = Number(fromCol?.dataset.categoryId);
+			const fromId = Number(card.closest('.column')?.dataset.categoryId);
 			const title = card.querySelector('.card-title')?.textContent || 'Tarefa';
 			const items = columns().map((c) => {
 				const id = Number(c.dataset.categoryId);
@@ -278,16 +319,9 @@
 				return {
 					label: name,
 					color: c.style.getPropertyValue('--col') || 'var(--accent)',
-					meta: $$('.card', c).length,
+					meta: columnTasks(id).length,
 					active: id === fromId,
-					onClick: async () => {
-						if (id === fromId) return;
-						const tasks = window.$board?._debugState?.().tasks || [];
-						const toPosition = tasks.filter((t) => t.category_id === id).length + 1;
-						await api.post(`/api/tasks/${taskId}/move`, { toCategoryId: id, toPosition });
-						await window.$board.load();
-						window.$modals?.toast?.show?.(`Movida para "${name}"`);
-					},
+					onClick: () => { if (id !== fromId) return moveTask(taskId, id, columnTasks(id).length + 1, `Movida para "${name}"`); },
 				};
 			});
 			openSheet('Mover para…', items, { subtitle: title });

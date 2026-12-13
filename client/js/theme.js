@@ -8,7 +8,8 @@
 	function apply() {
 		var t = resolved();
 		document.documentElement.setAttribute('data-theme', t);
-		var color = t === 'dark' ? '#0b1120' : '#4f46e5';
+		// Mesma cor das barras do app (topo e barra inferior), nunca roxo
+		var color = t === 'dark' ? '#151d2e' : '#ffffff';
 		var metas = document.querySelectorAll('meta[name="theme-color"]');
 		for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', color);
 		document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: t, preference: pref() } }));

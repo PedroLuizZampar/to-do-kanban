@@ -126,15 +126,23 @@
 	.empty-board { padding: 32px 8px; font-size: 15px; text-align: center; }
 
 	/* ---------- Cartões ---------- */
-	.card { padding: 12px 12px 8px; cursor: pointer; animation: none; -webkit-user-select: none; user-select: none; }
+	.card { cursor: pointer; animation: none; -webkit-user-select: none; user-select: none; }
 	.card:hover { transform: none; }
 	.card:active { transform: scale(.985); background: #fafbff; }
 	.card .card-title { font-size: 15px; font-weight: 600; line-height: 1.35; word-break: break-word; }
 	.card .tag { font-size: 12px; padding: 4px 9px; }
-	.card-actions { gap: 2px; margin-right: -4px; }
-	.card-actions .btn-edit { display: none; }
-	.card-actions .btn-ghost { width: 38px; height: 38px; padding: 0; justify-content: center; border: 0; color: var(--muted); }
-	.card-actions .material-symbols-outlined { font-size: 21px; }
+	/* Cartão compacto: só o botão ⋮ no canto (editar = tocar no cartão; o resto fica no menu) */
+	.card { position: relative; padding: 12px 46px 10px 12px; }
+	.card-actions { position: absolute; top: 4px; right: 4px; margin: 0; gap: 0; }
+	.card-actions .btn-edit, .card-actions .btn-delete { display: none; }
+	.card-actions .btn-ghost { width: 40px; height: 40px; padding: 0; justify-content: center; border: 0; color: var(--muted); border-radius: 10px; background: transparent; }
+	.card-actions .btn-ghost:active { background: #f1f5f9; }
+	.card-actions .material-symbols-outlined { font-size: 22px; }
+	.card .card-title { margin-bottom: 4px; }
+	.card .card-tags:empty, .card .card-assignees:empty { display: none; }
+	.card .card-tags { margin-bottom: 4px; }
+	/* Sem seleção de texto nem menu do sistema ao segurar o cartão */
+	.card, .card * { -webkit-touch-callout: none; }
 
 	/* ---------- Barra inferior ---------- */
 	.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: var(--m-nav); padding: 0 4px env(safe-area-inset-bottom); background: rgba(255,255,255,.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border); align-items: center; justify-content: space-around; }

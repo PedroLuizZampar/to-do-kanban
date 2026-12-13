@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		boards.forEach(b => {
 			const item = document.createElement('div');
 			item.className = 'board-item' + (Number(window.$utils.getBoardId()) === b.id ? ' active' : '');
-			item.setAttribute('draggable', 'true');
+			if (!window.matchMedia('(max-width: 768px), (pointer: coarse)').matches) item.setAttribute('draggable', 'true');
 			if (b.color) item.style.setProperty('--board-color', b.color);
 			item.innerHTML = `
 				<div class="title" style="${b.color ? `color:${b.color}` : ''}"><span class="material-symbols-outlined" aria-hidden="true">space_dashboard</span><span class="board-name">${b.name}</span></div>
@@ -353,6 +353,5 @@ document.addEventListener('DOMContentLoaded', () => {
 	});
 	document.addEventListener('refreshBoard', () => { renderBoards(); $board.load(); });
 	(async () => { await renderBoards(); $board.load(); await loadBoardMembersMini(); })();
-	// Recarrega miniaturas ao trocar de quadro
-	document.addEventListener('refreshBoard', () => { loadBoardMembersMini(); });
+	// (renderBoards já recarrega as miniaturas de membros ao atualizar o quadro)
 });
